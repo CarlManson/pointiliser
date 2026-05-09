@@ -1,0 +1,34 @@
+@use 'variables' as *;
+
+.policy {
+    max-width: 720px;
+    margin: 0 auto;
+
+    h2 {
+        font-size: 1.3rem;
+        font-weight: 700;
+        margin-top: 2rem;
+    }
+
+    p, li {
+        color: $pt-muted;
+        line-height: 1.7;
+    }
+
+    a { color: $pt-accent; }
+}
+
+.consent-btn {
+    background: transparent;
+    color: $pt-accent;
+    border: 1px solid $pt-accent;
+    padding: 0.3rem 1rem;
+    border-radius: 0.4rem;
+    cursor: pointer;
+    font-size: 0.85rem;
+
+    &:hover {
+        background: $pt-accent;
+        color: #fff;
+    }
+}

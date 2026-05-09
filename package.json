@@ -1,0 +1,11 @@
+{
+  "name": "pointiliser",
+  "private": true,
+  "scripts": {
+    "sass": "sass scss/styles.scss css/styles.css",
+    "sass:watch": "sass --watch scss/styles.scss css/styles.css"
+  },
+  "devDependencies": {
+    "sass": "^1.86.0"
+  }
+}

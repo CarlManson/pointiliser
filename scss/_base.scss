@@ -1,0 +1,73 @@
+@use 'variables' as *;
+
+// Expose as CSS custom properties
+:root {
+    --pt-accent: #{$pt-accent};
+    --pt-accent-hover: #{$pt-accent-hover};
+    --pt-success: #{$pt-success};
+    --pt-surface: #{$pt-surface};
+    --pt-surface-alt: #{$pt-surface-alt};
+    --pt-border: #{$pt-border};
+    --pt-muted: #{$pt-muted};
+    --pt-shape-accent: #{$pt-shape-accent};
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: $pt-surface;
+}
+
+main { flex: 1; }
+
+// Shared header
+header a.text-reset:hover {
+    text-decoration: none;
+}
+
+// Cards
+.card {
+    background: $pt-surface;
+    border: 1px solid $pt-border;
+}
+
+// Footer
+footer {
+    border-top: 1px solid $pt-border;
+    color: $pt-muted;
+    font-size: 0.85rem;
+    padding: 2rem 0;
+
+    a {
+        color: $pt-accent;
+        text-decoration: none;
+
+        &:hover { text-decoration: underline; }
+    }
+}
+
+// Buttons
+.btn-accent {
+    background: $pt-accent;
+    color: #fff;
+    border: none;
+
+    &:hover {
+        background: $pt-accent-hover;
+        color: #fff;
+    }
+}
+
+// Form hints
+.form-hint {
+    font-size: 0.8rem;
+    color: $pt-muted;
+    margin-top: 0.25rem;
+}
+
+// Sticky top helper
+.sticky.top {
+    position: sticky;
+    top: 1rem;
+}

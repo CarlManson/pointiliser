@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en-AU" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="js/consent.js"></script>
+    <title>Pointiliser — Create pointillist vector art from any image</title>
+    <meta name="description" content="Upload any image and convert it into pointillist-style vector art. Choose multiple shapes, control distribution, and download clean SVG output.">
+    <meta name="author" content="Carl Manson">
+    <meta name="robots" content="index, follow">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="css/styles.css" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container position-fixed top-0 end-0 p-3" style="z-index:1090;"></div>
+
+    <!-- Header -->
+    <header class="border-bottom py-3 mb-4">
+        <div class="container">
+            <div class="d-flex align-items-center gap-3">
+                <a href="index.html" class="text-decoration-none text-reset">
+                    <h1 class="h4 mb-0 fw-bold">
+                        <i class="bi bi-palette me-2" style="color:var(--pt-accent);"></i>Pointiliser
+                    </h1>
+                </a>
+                <span class="text-muted small d-none d-md-inline">Convert raster images into pointillist vector art</span>
+                <button class="btn btn-outline-danger btn-sm ms-auto" id="startOverBtn">
+                    <i class="bi bi-arrow-counterclockwise me-1"></i>Start Over
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container-fluid px-4 mb-5">
+        <div class="row g-4">
+            <!-- Left Column: Settings -->
+            <div class="col-lg-7 col-xl">
+                <div class="accordion" id="settingsAccordion">
+
+                    <!-- 1. Source Image -->
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#acc-image">
+                                <i class="bi bi-image me-2" style="color:var(--pt-accent);"></i>1. Add your image
+                            </button>
+                        </h2>
+                        <div id="acc-image" class="accordion-collapse collapse show" data-bs-parent="#settingsAccordion">
+                            <div class="accordion-body">
+                                <div class="row g-3">
+                                    <div class="col-md-7">
+                                        <p class="form-hint mb-2">Upload any raster image. It will be downsampled to your chosen output width.</p>
+                                        <label class="upload-zone" id="upload-zone" for="imageLoader">
+                                            <input type="file" id="imageLoader" accept="image/jpeg,image/png,image/gif,image/webp,image/bmp,image/tiff">
+                                            <div id="drop-text">
+                                                <i class="bi bi-cloud-arrow-up fs-1 d-block mb-2 text-muted"></i>
+                                                <span class="text-muted">Click or drag an image here</span>
+                                            </div>
+                                            <img id="image-preview" alt="Image preview">
+                                        </label>
+                                    </div>
+                                    <div class="col-md-5 d-none" id="image-adjustments">
+                                        <h6 class="fw-semibold mb-2"><i class="bi bi-sliders me-1"></i> Adjustments</h6>
+                                        <div class="mb-2">
+                                            <label class="form-label small fw-bold mb-1">Brightness (<span id="brightnessVal">0</span>)</label>
+                                            <input type="range" class="form-range" id="adjustBrightness" min="-100" max="100" step="1" value="0">
+                                        </div>
+                                        <div class="mb-2">
+                                            <label class="form-label small fw-bold mb-1">Contrast (<span id="contrastVal">0</span>)</label>
+                                            <input type="range" class="form-range" id="adjustContrast" min="-100" max="100" step="1" value="0">
+                                        </div>
+                                        <div class="mb-2">
+                                            <label class="form-label small fw-bold mb-1">Gamma (<span id="gammaVal">1.0</span>)</label>
+                                            <input type="range" class="form-range" id="adjustGamma" min="0.2" max="3.0" step="0.1" value="1.0">
+                                        </div>
+                                        <div class="mb-2">
+                                            <label class="form-label small fw-bold mb-1">Blur (<span id="blurVal">0</span>px)</label>
+                                            <input type="range" class="form-range" id="adjustBlur" min="0" max="10" step="1" value="0">
+                                        </div>
+                                        <div class="text-end">
+                                            <button class="btn btn-outline-secondary btn-sm" id="resetAdjustments">
+                                                <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Grid Settings -->
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#acc-grid">
+                                <i class="bi bi-grid-3x3 me-2" style="color:var(--pt-accent);"></i>2. Grid Settings
+                            </button>
+                        </h2>
+                        <div id="acc-grid" class="accordion-collapse collapse" data-bs-parent="#settingsAccordion">
+                            <div class="accordion-body">
+                                <p class="form-hint mb-3">Hexagonal grid for optimal density.</p>
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <label for="outputWidth" class="form-label fw-semibold">Output Width (<span id="outputWidthVal">100</span> shapes)</label>
+                                        <input type="range" class="form-range" id="outputWidth" min="10" max="500" step="1" value="100">
+                                        <div id="heightInfo" class="form-hint mt-1">Height: --</div>
+                                        <div id="widthWarning" class="d-none mt-1" style="color:#f0ad4e; font-size:0.75rem;"><i class="bi bi-exclamation-triangle me-1"></i>Above 300 shapes, generation may be slow and the SVG file large.</div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label for="levelCount" class="form-label fw-semibold">Lightness Levels</label>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <input type="number" class="form-control" id="levelCount" min="2" max="20" value="10" style="width:100px;">
+                                            <span class="form-hint mb-0">steps (2-20)</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row g-3 mt-1">
+                                    <div class="col-auto">
+                                        <label class="form-label fw-semibold">Mode</label>
+                                        <div class="btn-group btn-group-sm d-block" role="group">
+                                            <input type="radio" class="btn-check" name="colorMode" id="modeMono" value="mono" checked>
+                                            <label class="btn btn-outline-secondary" for="modeMono">Mono</label>
+                                            <input type="radio" class="btn-check" name="colorMode" id="modeCMYK" value="cmyk">
+                                            <label class="btn btn-outline-secondary" for="modeCMYK">CMYK</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div id="channelColorsRow" class="row g-3 mt-1"></div>
+                                <div id="bgColorRow" class="row g-3 mt-1">
+                                    <div class="col-auto">
+                                        <label class="form-label fw-semibold">Background</label>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <input type="color" class="form-control form-control-color" id="bgColor" value="#ffffff" title="Background colour" disabled>
+                                            <div class="form-check form-switch mb-0 ms-1">
+                                                <input class="form-check-input" type="checkbox" id="bgEnabled">
+                                                <label class="form-check-label form-hint mb-0" for="bgEnabled" id="bgColorVal">Transparent</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. Distribution -->
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#acc-shapes">
+                                <i class="bi bi-sliders2 me-2" style="color:var(--pt-accent);"></i>3. Distribution
+                            </button>
+                        </h2>
+                        <div id="acc-shapes" class="accordion-collapse collapse" data-bs-parent="#settingsAccordion">
+                            <div class="accordion-body">
+
+                                <div class="distribution-controls">
+                                    <div class="mb-2">
+                                        <label class="form-label small mb-0">Dot Size (<span id="gScaleMaxVal">1.0</span>)</label>
+                                        <input type="range" class="form-range form-range-sm" id="gScaleMax" min="0.1" max="5" step="0.05" value="1.0">
+                                    </div>
+                                    <div class="mb-2">
+                                        <label class="form-label small mb-0">Position Jitter (<span id="gJitterVal">5</span>)</label>
+                                        <input type="range" class="form-range form-range-sm" id="gJitter" min="0" max="5" step="0.1" value="5">
+                                    </div>
+                                    <div>
+                                        <label class="form-label small mb-0">Size Jitter (<span id="gSizeJitterVal">0</span>)</label>
+                                        <input type="range" class="form-range form-range-sm" id="gSizeJitter" min="0" max="2" step="0.05" value="0">
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Right Column: Preview -->
+            <div class="col-lg-5 col-xl">
+                <div class="preview-column">
+                    <div class="card p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="mb-0"><i class="bi bi-eye me-2" style="color:var(--pt-accent);"></i>Preview</h5>
+                            <span class="badge bg-success d-none" id="processing-badge">Updating...</span>
+                        </div>
+
+                        <div id="svg-preview-container">
+                            <div id="emptyOutput" class="empty-state">
+                                <i class="bi bi-palette fs-1 d-block mb-2"></i>
+                                <p class="mb-1">No output generated yet.</p>
+                                <p class="small">Upload an image to see the result.</p>
+                            </div>
+                            <svg id="svg-preview" class="d-none" viewBox="0 0 1000 1000" xmlns="http://www.w3.org/2000/svg"></svg>
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-4">
+                            <button class="btn btn-success btn-lg w-100 d-none" id="downloadBtn">
+                                <i class="bi bi-download me-2"></i>Download SVG
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Download Modal -->
+    <div class="modal fade" id="downloadModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="background:var(--pt-surface); border:1px solid var(--pt-border);">
+                <div class="modal-body text-center p-4">
+                    <i class="bi bi-check-circle fs-1 d-block mb-3" style="color:var(--pt-accent);"></i>
+                    <h5 class="fw-bold mb-2">Your file is downloading!</h5>
+                    <p class="text-muted mb-3">Use it however you like. If you find this tool helpful, consider chucking a few bucks towards my web hosting and coffee fund.</p>
+                    <div class="d-flex gap-3 justify-content-center mb-3">
+                        <button class="btn btn-accent" id="showKofiBtn">
+                            <i class="bi bi-cup-hot me-2"></i>Buy me a coffee
+                        </button>
+                        <button class="btn btn-outline-light" data-bs-dismiss="modal">
+                            Nah, I'm good. Cheers.
+                        </button>
+                    </div>
+                    <div class="form-check d-inline-flex align-items-center gap-2">
+                        <input class="form-check-input" type="checkbox" id="alreadyDonated">
+                        <label class="form-check-label small text-muted" for="alreadyDonated" style="cursor:pointer;">
+                            I already did, I swear! <span style="font-size:0.75rem;">(don't show this again)</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ko-fi Modal -->
+    <div class="modal fade" id="kofiModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered" style="max-width:420px;">
+            <div class="modal-content" style="background:var(--pt-surface); border:1px solid var(--pt-border);">
+                <div class="modal-body p-4">
+                    <div class="text-center mb-3">
+                        <h5 class="fw-bold mb-1">Thanks for the support!</h5>
+                        <p class="small mb-0" style="color:var(--pt-muted);">Helps keep the lights on and the coffee flowing.</p>
+                    </div>
+                    <iframe src="https://ko-fi.com/carlmanson/?hidefeed=true&widget=true&embed=true&preview=true" style="border:none;width:100%;border-radius:0.5rem;" height="712" title="Support Carl on Ko-fi"></iframe>
+                    <div class="text-center mt-2">
+                        <button class="btn btn-outline-light btn-sm" data-bs-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="py-3 mt-auto">
+        <div class="container text-center">
+            <span>&copy; 2026 Carl Manson. All rights reserved.</span>
+            <span class="mx-2">|</span>
+            <a href="privacy.html" style="color:var(--pt-muted); font-size:0.8rem;">Privacy policy</a>
+        </div>
+    </footer>
+
+    <!-- Hidden Canvas -->
+    <canvas id="canvas"></canvas>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('showKofiBtn').addEventListener('click', function() {
+            bootstrap.Modal.getInstance(document.getElementById('downloadModal')).hide();
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('kofiModal')).show();
+        });
+        document.getElementById('alreadyDonated').addEventListener('change', function() {
+            if (this.checked) {
+                localStorage.setItem('pt_donated', 'true');
+                bootstrap.Modal.getInstance(document.getElementById('downloadModal')).hide();
+            }
+        });
+    </script>
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>
